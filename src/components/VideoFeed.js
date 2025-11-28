@@ -15,8 +15,13 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
   const opacityValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (isActive) { setIsPlaying(true); videoRef.current?.playAsync(); } 
-    else { setIsPlaying(false); videoRef.current?.pauseAsync(); }
+    if (isActive) {
+      setIsPlaying(true);
+      videoRef.current?.playAsync();
+    } else {
+      setIsPlaying(false);
+      videoRef.current?.pauseAsync();
+    }
   }, [isActive]);
 
   const handlePress = () => {
@@ -24,10 +29,17 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
     if (now - lastTap.current < 300) {
       if (!isLiked) onLike(item.id);
       triggerHeartAnimation();
-    } else {
-      setIsPlaying(prev => !prev);
+      lastTap.current = now;
+      return;
     }
+
     lastTap.current = now;
+    setIsPlaying((prev) => {
+      const next = !prev;
+      if (next) videoRef.current?.playAsync();
+      else videoRef.current?.pauseAsync();
+      return next;
+    });
   };
 
   const triggerHeartAnimation = () => {
@@ -60,7 +72,7 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
           </Animated.View>
         </View>
 
-        {!isPlaying && isActive && opacityValue._value === 0 && (
+        {!isPlaying && isActive && (
           <View style={{ position: 'absolute', zIndex: 10 }}>
             <Ionicons name="play" size={70} color="rgba(255,255,255,0.6)" />
           </View>
