@@ -52,6 +52,7 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
   };
 
   const uploaderAvatar = item.profiles?.avatar_url;
+  const showPlayOverlay = isActive && !isPlaying;
 
   return (
     <TouchableWithoutFeedback onPress={handlePress}>
@@ -72,7 +73,7 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
           </Animated.View>
         </View>
 
-        {!isPlaying && isActive && (
+        {showPlayOverlay && (
           <View style={{ position: 'absolute', zIndex: 10 }}>
             <Ionicons name="play" size={70} color="rgba(255,255,255,0.6)" />
           </View>
