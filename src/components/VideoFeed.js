@@ -1,22 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, FlatList, TouchableOpacity, Dimensions, Share, Image, TouchableWithoutFeedback, Animated } from 'react-native';
+import { StyleSheet, Text, View, FlatList, TouchableOpacity, Dimensions, Image, TouchableWithoutFeedback, Animated } from 'react-native';
 import { Video, ResizeMode } from 'expo-av';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { supabase } from '../lib/supabase';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('screen');
 
 const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile, onCommentClick, onSave, onShare }) => {
   const videoRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(true);
-  const lastTap = useRef(0); 
+  const lastTap = useRef(0);
   const scaleValue = useRef(new Animated.Value(0)).current;
   const opacityValue = useRef(new Animated.Value(0)).current;
+  const uploaderAvatar = item.profiles?.avatar_url;
+  const handleShare = () => onShare?.(item.title);
 
   useEffect(() => {
-    if (isActive) { setIsPlaying(true); videoRef.current?.playAsync(); } 
-    else { setIsPlaying(false); videoRef.current?.pauseAsync(); }
+    if (isActive) {
+      setIsPlaying(true);
+      videoRef.current?.playAsync();
+    } else {
+      setIsPlaying(false);
+      videoRef.current?.pauseAsync();
+    }
   }, [isActive]);
 
   const handlePress = () => {
@@ -24,10 +30,17 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
     if (now - lastTap.current < 300) {
       if (!isLiked) onLike(item.id);
       triggerHeartAnimation();
-    } else {
-      setIsPlaying(prev => !prev);
+      lastTap.current = now;
+      return;
     }
+
     lastTap.current = now;
+    setIsPlaying((prev) => {
+      const next = !prev;
+      if (next) videoRef.current?.playAsync();
+      else videoRef.current?.pauseAsync();
+      return next;
+    });
   };
 
   const triggerHeartAnimation = () => {
@@ -39,7 +52,7 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
     ]).start();
   };
 
-  const uploaderAvatar = item.profiles?.avatar_url;
+  const showPlayOverlay = isActive && !isPlaying;
 
   return (
     <TouchableWithoutFeedback onPress={handlePress}>
@@ -60,7 +73,7 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
           </Animated.View>
         </View>
 
-        {!isPlaying && isActive && opacityValue._value === 0 && (
+        {showPlayOverlay && (
           <View style={{ position: 'absolute', zIndex: 10 }}>
             <Ionicons name="play" size={70} color="rgba(255,255,255,0.6)" />
           </View>
@@ -92,7 +105,7 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
             <Text style={styles.sidebarText}>Kaydet</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.sidebarItem} onPress={() => onShare(item.title)}>
+          <TouchableOpacity style={styles.sidebarItem} onPress={handleShare}>
             <FontAwesome name="share" size={30} color="white" />
             <Text style={styles.sidebarText}>Paylaş</Text>
           </TouchableOpacity>
