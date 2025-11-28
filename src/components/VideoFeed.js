@@ -1,18 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, FlatList, TouchableOpacity, Dimensions, Share, Image, TouchableWithoutFeedback, Animated } from 'react-native';
+import { StyleSheet, Text, View, FlatList, TouchableOpacity, Dimensions, Image, TouchableWithoutFeedback, Animated } from 'react-native';
 import { Video, ResizeMode } from 'expo-av';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { supabase } from '../lib/supabase';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('screen');
 
 const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile, onCommentClick, onSave, onShare }) => {
   const videoRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(true);
-  const lastTap = useRef(0); 
+  const lastTap = useRef(0);
   const scaleValue = useRef(new Animated.Value(0)).current;
   const opacityValue = useRef(new Animated.Value(0)).current;
+  const uploaderAvatar = item.profiles?.avatar_url;
+  const handleShare = () => onShare?.(item.title);
 
   useEffect(() => {
     if (isActive) {
@@ -51,7 +52,6 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
     ]).start();
   };
 
-  const uploaderAvatar = item.profiles?.avatar_url;
   const showPlayOverlay = isActive && !isPlaying;
 
   return (
@@ -105,7 +105,7 @@ const VideoItem = ({ item, index, isActive, isLiked, isSaved, onLike, onProfile,
             <Text style={styles.sidebarText}>Kaydet</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.sidebarItem} onPress={() => onShare(item.title)}>
+          <TouchableOpacity style={styles.sidebarItem} onPress={handleShare}>
             <FontAwesome name="share" size={30} color="white" />
             <Text style={styles.sidebarText}>Paylaş</Text>
           </TouchableOpacity>
